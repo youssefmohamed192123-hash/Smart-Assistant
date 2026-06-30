@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مراجعة محاضرة Assembly Language</title>
+<style>
+  :root{
+    --bg:#0f1117; --card:#171a23; --card2:#1d212c; --border:#2a2f3d;
+    --text:#e7e9ee; --muted:#9aa3b2; --accent:#5b8def; --accent2:#37c98f;
+    --warn:#e0a847;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--text); font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+    margin:0; padding:24px 12px 80px;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  h1{font-size:20px; font-weight:600; text-align:center; margin:0 0 4px;}
+  .sub{color:var(--muted); text-align:center; font-size:13px; margin-bottom:20px;}
+  .progress{position:sticky; top:0; background:var(--bg); padding:8px 0 14px; z-index:5;}
+  .progress-bar{height:6px; background:var(--card2); border-radius:6px; overflow:hidden;}
+  .progress-fill{height:100%; background:var(--accent); width:0%; transition:width .3s;}
+  .progress-text{font-size:12px; color:var(--muted); text-align:center; margin-top:6px;}
+  .slide{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:18px 18px 14px; margin-bottom:18px;
+  }
+  .slide-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
+  .slide-num{
+    background:var(--accent); color:#0b1020; font-size:12px; font-weight:700;
+    padding:3px 10px; border-radius:20px;
+  }
+  .slide-title-ar{font-size:17px; font-weight:600; flex:1; text-align:right;}
+  .slide-title-en{font-size:12px; color:var(--muted); direction:ltr; text-align:left;}
+  .block{margin-top:12px;}
+  .block-label{font-size:12px; color:var(--accent); font-weight:600; margin-bottom:6px;}
+  .en-text{
+    direction:ltr; text-align:left; background:var(--card2); border-radius:10px;
+    padding:10px 12px; font-size:13.5px; line-height:1.6; color:#cfd4de; white-space:pre-line;
+  }
+  .ar-text{
+    background:var(--card2); border-radius:10px; padding:10px 12px; font-size:14.5px;
+    line-height:1.9; white-space:pre-line;
+  }
+  .vocab-grid{display:flex; flex-wrap:wrap; gap:8px;}
+  .vocab-card{
+    background:var(--card2); border:1px solid var(--border); border-radius:10px;
+    padding:8px 10px; min-width:150px; flex:1 1 150px;
+  }
+  .vocab-en{direction:ltr; font-weight:700; font-size:14px; display:flex; align-items:center; gap:6px;}
+  .vocab-en button{
+    background:var(--accent); border:none; color:#0b1020; width:24px; height:24px;
+    border-radius:50%; cursor:pointer; font-size:12px; line-height:1; flex-shrink:0;
+  }
+  .vocab-en button:active{transform:scale(.92);}
+  .vocab-pron{direction:ltr; font-size:11.5px; color:var(--warn); margin-top:2px;}
+  .vocab-ar{font-size:13px; color:#cfe9d9; margin-top:4px;}
+  .resources{margin-top:12px;}
+  .res-item{
+    background:var(--card2); border:1px solid var(--border); border-radius:10px;
+    padding:10px 12px; margin-bottom:8px;
+  }
+  .res-title{font-size:13px; font-weight:600; color:var(--accent2); margin-bottom:4px;}
+  .res-title a{color:var(--accent2); text-decoration:none;}
+  .res-title a:hover{text-decoration:underline;}
+  .res-snippet{font-size:12.5px; color:var(--muted); line-height:1.6;}
+  .speak-en-btn{
+    margin-top:8px; background:none; border:1px solid var(--accent); color:var(--accent);
+    padding:6px 14px; border-radius:20px; font-size:12.5px; cursor:pointer;
+  }
+  .speak-en-btn:active{transform:scale(.97);}
+  .toc{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px; justify-content:center;}
+  .toc a{
+    font-size:11.5px; color:var(--muted); background:var(--card2); border:1px solid var(--border);
+    padding:4px 9px; border-radius:14px; text-decoration:none;
+  }
+  .toc a:hover{color:var(--text); border-color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مراجعة محاضرة: Assembly Language - Lecture 1</h1>
+  <div class="sub">د. مريم حزمان • ترجمة وشرح وتفريغ صوتي تلقائي لكل سلايد</div>
+
+  <div class="progress">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 22 سلايد تمت مراجعتها</div>
+  </div>
+
+  <div class="toc" id="toc"></div>
+
+  <div id="slides"></div>
+</div>
+
+<script>
+const slides = [
+{
+  num:1, titleEn:"Title", titleAr:"عنوان المحاضرة",
+  en:"Assembly Language\nLectures 1\nDr. Maryam Hazman",
+  ar:"لغة التجميع (Assembly Language)\nالمحاضرة الأولى\nد. مريم حزمان",
+  vocab:[
+    {en:"Assembly Language", pron:"أَسِمْبلي لانجوِدج", ar:"لغة التجميع"},
+    {en:"Lecture", pron:"لِكْتْشَر", ar:"محاضرة"}
+  ],
+  resources:[]
+},
+{
+  num:2, titleEn:"Content", titleAr:"محتويات المحاضرة",
+  en:"Content\n- Introduction\n- Why Assembly\n- Assembly Language\n- Assembler\n- Programmer's View of a Computer System\n- Data Representation & Digital Logic",
+  ar:"محتويات المحاضرة:\n- مقدمة\n- لماذا نتعلم لغة التجميع\n- لغة التجميع\n- المُجمِّع (Assembler)\n- نظرة المبرمج لنظام الحاسوب\n- تمثيل البيانات والمنطق الرقمي",
+  vocab:[
+    {en:"Introduction", pron:"إنتروداكشن", ar:"مقدمة"},
+    {en:"Assembler", pron:"أَسِمْبلر", ar:"المُجمِّع"},
+    {en:"Digital Logic", pron:"دِجِتال لوجِك", ar:"المنطق الرقمي"}
+  ],
+  resources:[]
+},
+{
+  num:3, titleEn:"Introduction", titleAr:"مقدمة",
+  en:"First program was written by machine language, then the assembly language.\nNow high level language are used for writing a program.",
+  ar:"أول برنامج تمت كتابته كان بلغة الآلة (machine language)، ثم بعد ذلك ظهرت لغة التجميع.\nأما الآن فتُستخدم اللغات عالية المستوى (high level languages) لكتابة البرامج.",
+  vocab:[
+    {en:"Machine Language", pron:"مَشين لانجوِدج", ar:"لغة الآلة"},
+    {en:"High Level Language", pron:"هاي لِفِل لانجوِدج", ar:"لغة عالية المستوى"}
+  ],
+  resources:[]
+},
+{
+  num:4, titleEn:"Introduction (example)", titleAr:"مثال على المستويات الثلاثة",
+  en:"Intel Machine Language:\nA1 00000000\nF7 25 00000004\n03 05 00000008\nE8 00500000\n\nAssembly Language:\nmov eax,A\nmul B\nadd eax,C\ncall WriteInt\n\nDisplay the sum of A times B plus C.\n\nC Language:\ncout<<(A*B+C)",
+  ar:"نفس العملية الحسابية (عرض ناتج A×B+C) مكتوبة بثلاث لغات مختلفة:\n\nلغة آلة إنتل: مجموعة أكواد ثنائية (hex) مباشرة يفهمها المعالج.\n\nلغة التجميع: تعليمات قريبة من لغة الآلة لكن بأسماء مفهومة مثل mov و mul و add و call.\n\nلغة ++C: سطر واحد بسيط cout<<(A*B+C) يقوم المترجم بتحويله لاحقًا.\n\nكلما ارتفع مستوى اللغة، قلّ التعقيد على المبرمج وزاد الاعتماد على المترجم.",
+  vocab:[
+    {en:"Register", pron:"رِجِستر", ar:"مسجل (وحدة تخزين سريعة داخل المعالج)"},
+    {en:"Display", pron:"دِسْبْلي", ar:"عرض"},
+    {en:"Sum", pron:"سَم", ar:"مجموع"}
+  ],
+  resources:[]
+},
+{
+  num:5, titleEn:"Layered Architecture", titleAr:"البنية الطبقية (Layered Architecture)",
+  en:"Programming languages has layers.\nProgram execution: Interpretation, Compilation (Translation).\nEvery CPU has a built-in interpreter for its own \"instruction set\" (ISA, Instruction Set Architecture; the binary language it is programmed in).\nLevels: 4 High-Level Language, 3 Assembly Language, 2 Instruction Set Architecture (ISA), 1 Digital Logic.",
+  ar:"لغات البرمجة منظمة في طبقات (layers) فوق بعضها.\nتنفيذ البرنامج يتم بطريقتين: التفسير (Interpretation) أو الترجمة/التحويل (Compilation).\nكل معالج (CPU) لديه مفسّر مدمج خاص به يفهم 'مجموعة التعليمات' الخاصة به (ISA)، وهي اللغة الثنائية التي يعمل بها.\n\nترتيب الطبقات من الأعلى للأسفل:\nالمستوى 4: اللغة عالية المستوى (High Level Language)\nالمستوى 3: لغة التجميع (Assembly Language)\nالمستوى 2: بنية مجموعة التعليمات (ISA)\nالمستوى 1: المنطق الرقمي (Digital Logic)",
+  vocab:[
+    {en:"Layered Architecture", pron:"لِيرد آركِتِكْتْشر", ar:"البنية الطبقية"},
+    {en:"Interpretation", pron:"إنتربريتيشن", ar:"التفسير"},
+    {en:"Compilation", pron:"كومبايليشن", ar:"الترجمة (التحويل)"},
+    {en:"Instruction Set Architecture", pron:"إنستراكشن سِت آركِتِكْتْشر", ar:"بنية مجموعة التعليمات (ISA)"}
+  ],
+  resources:[
+    {title:"Layered Architecture – Baeldung on Computer Science", url:"https://www.baeldung.com/cs/layered-architecture",
+     snippet:"شرح للبنية الطبقية كأحد أكثر أنماط هندسة البرمجيات شيوعًا، حيث يتم تقسيم النظام لطبقات أفقية منفصلة تعمل معًا كوحدة واحدة، وكل طبقة ترتبط فقط بالطبقة التي تليها مباشرة."},
+    {title:"Layered Architecture – ScienceDirect Topics", url:"https://www.sciencedirect.com/topics/computer-science/layered-architecture",
+     snippet:"يوضح المقال أن فكرة تجريد التفاصيل في الطبقات الدنيا هي نفس الدافع وراء البرمجة باللغات عالية المستوى بدلًا من البرمجة على مستوى كود التجميع مباشرة."}
+  ]
+},
+{
+  num:6, titleEn:"C++ Concepts", titleAr:"مفاهيم لغة ++C وكيف تتحول لبرنامج قابل للتنفيذ",
+  en:"Visual Studio: Programmer (with an editor), Produces a C Program.\nMicrosoft C Compiler: C Compiler (translator), Produces assembly language (object file).\nMicrosoft Assembler \"MASM\" (translator), Produces Intel Binary code.\nx86: Intel x86 CPU (e.g., Intel Core i5), Executes (interprets) Intel Binary Instructions.",
+  ar:"رحلة برنامج ++C من الكتابة للتنفيذ تمر بأربع مراحل:\n\n1- Visual Studio: المبرمج يكتب الكود بمحرر النصوص وينتج برنامج C.\n2- مترجم Microsoft C: يحوّل الكود إلى لغة تجميع (Assembly) وينتج ملف Object.\n3- المُجمِّع Microsoft Assembler 'MASM': يحوّل لغة التجميع إلى كود ثنائي (Binary) خاص بمعالجات إنتل.\n4- معالج x86 (مثل Intel Core i5): ينفذ (يُفسّر) التعليمات الثنائية فعليًا.",
+  vocab:[
+    {en:"Compiler", pron:"كومبايلر", ar:"مترجم"},
+    {en:"Object File", pron:"أوبجِكت فايل", ar:"ملف كائن (وسيط)"},
+    {en:"Binary Code", pron:"بايناري كود", ar:"كود ثنائي"},
+    {en:"Translator", pron:"ترانسليتر", ar:"مترجِم/محوِّل"}
+  ],
+  resources:[
+    {title:"Compiler, Linker, Assembler, and Loader – Baeldung", url:"https://www.baeldung.com/cs/compiler-linker-assembler-loader",
+     snippet:"يشرح المقال أن المترجم (Compiler) يأخذ الكود المصدري وينتج كود تجميع، ثم المُجمِّع يحوّله لكود آلة، ثم الرابط (Linker) يدمج الوحدات، وأخيرًا المحمِّل (Loader) ينقل البرنامج للذاكرة لتنفيذه."}
+  ]
+},
+{
+  num:7, titleEn:"Java", titleAr:"رحلة برنامج Java من الكتابة للتنفيذ",
+  en:"JEdit: Programmer, Produces a Java Program.\nJavacc: Java Compiler (translator), Produces Java Byte Code (class file).\nJava: JVM (Java Virtual Machine – Interpreter), Runs the byte code to produce output.",
+  ar:"رحلة برنامج Java مختلفة قليلًا عن C++:\n\n1- المبرمج يكتب الكود بمحرر مثل JEdit وينتج برنامج Java.\n2- مترجم Java (Javacc) يحوّل الكود إلى 'بايت كود' Java Byte Code، ويُحفظ في ملف class.\n3- آلة جافا الافتراضية (JVM) تعمل كمفسّر، وتُشغّل البايت كود مباشرة لإنتاج المخرجات، دون الحاجة لتحويله لكود آلة المعالج مباشرة.",
+  vocab:[
+    {en:"Byte Code", pron:"بايت كود", ar:"الشفرة الوسيطة (بايت كود)"},
+    {en:"Java Virtual Machine", pron:"جافا فيرتشوال مَشين", ar:"آلة جافا الافتراضية (JVM)"},
+    {en:"Interpreter", pron:"إنتربريتر", ar:"مُفسِّر"}
+  ],
+  resources:[]
+},
+{
+  num:8, titleEn:"The Key Concepts", titleAr:"المفاهيم الأساسية",
+  en:"A High-Level Language (C, C++, Fortran, Cobol) is compiled (translated) into Assembly Language.\nThe Assembly Language (for a specific CPU) is assembled into binary machine language.\nThe binary machine language is interpreted by one of the CPUs in the computer.\nThe CPU (Intel, AMD, etc.) uses digital logic circuits to do the interpretation and generate the results.",
+  ar:"هذه السلايد تلخص رحلة أي برنامج من اللغة العالية حتى التنفيذ الفعلي:\n\n- اللغة عالية المستوى (مثل C, C++, Fortran, Cobol) تُترجم (compiled) إلى لغة تجميع.\n- لغة التجميع (الخاصة بمعالج معين) تُجمَّع (assembled) إلى لغة آلة ثنائية.\n- لغة الآلة الثنائية يتم تفسيرها وتنفيذها بواسطة أحد معالجات الحاسوب.\n- المعالج (مثل Intel أو AMD) يستخدم دوائر المنطق الرقمي لتنفيذ هذا التفسير وإنتاج النتائج.",
+  vocab:[
+    {en:"Digital Logic Circuits", pron:"دِجِتال لوجِك سِركِتس", ar:"دوائر المنطق الرقمي"},
+    {en:"CPU", pron:"سي بي يو", ar:"المعالج المركزي"}
+  ],
+  resources:[]
+},
+{
+  num:9, titleEn:"Linking and Loading", titleAr:"الربط والتحميل (Linking and Loading)",
+  en:"Assembling does not actually create a program that can be executed, needed to be linked with library.\nThere are (at least) 4 basic steps:\n- Assembling – translate code into binary\n- Linking – join all the parts together and resolve names\n- Loading – move the program into memory\n- Execution – run the program",
+  ar:"عملية التجميع (Assembling) وحدها لا تُنتج برنامجًا قابلًا للتشغيل مباشرة، بل يحتاج البرنامج إلى أن يُربط (linked) بالمكتبات.\n\nهناك 4 خطوات أساسية على الأقل:\n1- التجميع (Assembling): تحويل الكود إلى كود ثنائي.\n2- الربط (Linking): دمج جميع الأجزاء معًا وحل أسماء الدوال والمتغيرات.\n3- التحميل (Loading): نقل البرنامج إلى الذاكرة.\n4- التنفيذ (Execution): تشغيل البرنامج فعليًا.",
+  vocab:[
+    {en:"Linking", pron:"لِنكِنج", ar:"الربط"},
+    {en:"Loading", pron:"لودِنج", ar:"التحميل"},
+    {en:"Execution", pron:"إكسِكْيوشن", ar:"التنفيذ"},
+    {en:"Library", pron:"لايبراري", ar:"مكتبة برمجية"}
+  ],
+  resources:[
+    {title:"Linking & Loading – Florida State University Notes", url:"https://www.cs.fsu.edu/~baker/opsys/notes/linking.html",
+     snippet:"يوضح المرجع أنه قبل تنفيذ أي برنامج، يجب ترجمته من الكود المصدري إلى تعليمات آلة، ثم تحميل البرنامج القابل للتنفيذ إلى الذاكرة الرئيسية لتشغيله."},
+    {title:"Compiler, Linker, Assembler, and Loader – Baeldung", url:"https://www.baeldung.com/cs/compiler-linker-assembler-loader",
+     snippet:"يشرح أن المُحمِّل (Loader) هو وحدة متخصصة في نظام التشغيل تقوم بتحميل الكود القابل للتنفيذ إلى الذاكرة، ثم تهيئة المكدس والسجلات، وأخيرًا تسليم التحكم للمعالج لبدء التنفيذ."}
+  ]
+},
+{
+  num:10, titleEn:"Assemble and Link Process", titleAr:"عملية التجميع والربط",
+  en:"Project may consist of multiple source files.\nAssembler translates each source file separately into an object file.\nLinker links all object files together with link libraries.\n(Diagram: Source File -> Assembler -> Object File ... -> Linker -> Executable File, with Link Libraries feeding into Linker)",
+  ar:"قد يتكون المشروع من عدة ملفات مصدرية (Source Files).\nالمُجمِّع (Assembler) يترجم كل ملف مصدري على حدة إلى ملف كائن (Object File).\nالرابط (Linker) يقوم بربط كل ملفات الـ Object معًا مع مكتبات الربط (Link Libraries) لإنتاج ملف تنفيذي واحد (Executable File).\n\nمخطط العملية: ملف مصدري ← مُجمِّع ← ملف كائن (لكل ملف) ← ثم تجتمع كل الملفات الكائنة مع مكتبات الربط داخل الرابط (Linker) ← لينتج في النهاية ملف تنفيذي واحد (Executable File).",
+  vocab:[
+    {en:"Source File", pron:"سورس فايل", ar:"الملف المصدري"},
+    {en:"Linker", pron:"لِنكر", ar:"الرابط"},
+    {en:"Executable File", pron:"إكزِكْيوتابل فايل", ar:"الملف التنفيذي"}
+  ],
+  resources:[
+    {title:"Compiler, Linker, Assembler, and Loader – Baeldung", url:"https://www.baeldung.com/cs/compiler-linker-assembler-loader",
+     snippet:"يوضح أن الرابط (Linker) يأخذ جميع ملفات الـ Object كمدخلات، يحل كل الإشارات المرجعية للذاكرة بينها، ثم يدمجها معًا لإنتاج ملف تنفيذي واحد."}
+  ]
+},
+{
+  num:11, titleEn:"Translating languages", titleAr:"ترجمة جملة واحدة عبر اللغات الأربع",
+  en:"English: Display the sum of A times B plus C.\nC++: cout << (A * B + C);\nAssembly Language: mov eax,A / mul B / add eax,C / call WriteInt\nIntel Machine Language: A1 00000000 / F7 25 00000004 / 03 05 00000008 / E8 00500000",
+  ar:"نفس الجملة 'اعرض ناتج A×B+C' معبَّر عنها بأربع طرق:\n\nبالإنجليزية العادية: Display the sum of A times B plus C.\nبلغة ++C: سطر واحد cout << (A * B + C);\nبلغة التجميع: أربعة أسطر (mov, mul, add, call).\nبلغة آلة إنتل: أربعة أسطر من الأكواد الثنائية (hex).\n\nالهدف من السلايد هو إظهار أن كل لغة هي طبقة 'ترجمة' أقرب لفهم الآلة من التي قبلها.",
+  vocab:[
+    {en:"Translating", pron:"ترانسلِيتِنج", ar:"الترجمة (التحويل بين اللغات)"}
+  ],
+  resources:[]
+},
+{
+  num:12, titleEn:"A Hierarchy of Languages", titleAr:"التسلسل الهرمي للغات",
+  en:"Application programs -> High-level languages (Machine-independent) -> Assembly language / Machine language (Machine-specific, Low-level languages) -> Microprogram control -> Hardware",
+  ar:"مخطط هرمي يوضح ترتيب اللغات من الأعلى للأسفل:\n\n- برامج التطبيقات (Application programs) في القمة.\n- اللغات عالية المستوى (High-level languages): مستقلة عن نوع الجهاز (Machine-independent).\n--- خط فاصل ---\n- لغة التجميع (Assembly language): لغة منخفضة المستوى وخاصة بنوع المعالج (Machine-specific).\n- لغة الآلة (Machine language): أيضًا منخفضة المستوى وخاصة بالمعالج.\n- التحكم بالبرمجة الدقيقة (Microprogram control).\n- العتاد (Hardware) في القاعدة.\n\nملاحظة: اللغات فوق الخط الفاصل تعمل على أي جهاز، أما تحت الخط فهي مرتبطة بمعالج معين تحديدًا.",
+  vocab:[
+    {en:"Hierarchy", pron:"هَايرارْكي", ar:"التسلسل الهرمي"},
+    {en:"Machine-independent", pron:"مَشين إندِبِندِنت", ar:"مستقل عن نوع الجهاز"},
+    {en:"Hardware", pron:"هاردوير", ar:"العتاد (المكونات المادية)"},
+    {en:"Microprogram", pron:"مايكروبروجرام", ar:"البرمجة الدقيقة"}
+  ],
+  resources:[]
+},
+{
+  num:13, titleEn:"Why Assembly", titleAr:"لماذا نتعلم لغة التجميع",
+  en:"Communicate with hardware (drivers, embedded systems).\nWrite faster code (in assembly language and high-level language), especially: Games, Graphics code.\nSome procedures need complete access to the hardware to be more efficient, something usually impossible in high-level languages.\nBetter understanding of programming (what's happening 'under the hood').\nSomeone needs to develop future computer systems, programming language.",
+  ar:"أسباب تعلّم لغة التجميع:\n\n- التواصل المباشر مع العتاد (مثل تعريفات الأجهزة Drivers والأنظمة المدمجة Embedded Systems).\n- كتابة كود أسرع (سواء بلغة التجميع نفسها أو بمساعدتها للغات عالية المستوى)، خصوصًا في الألعاب وبرمجة الجرافيكس.\n- بعض الإجراءات تحتاج وصولًا كاملًا للعتاد لتكون أكثر كفاءة، وهذا غالبًا مستحيل في اللغات عالية المستوى.\n- فهم أعمق لكيفية عمل البرمجة 'تحت الغطاء' (ما يحدث فعليًا داخل الجهاز).\n- لابد من وجود من يطوّر أنظمة الحاسوب ولغات البرمجة المستقبلية، وهذا يتطلب فهم لغة التجميع.",
+  vocab:[
+    {en:"Drivers", pron:"درايفرز", ar:"تعريفات الأجهزة"},
+    {en:"Embedded Systems", pron:"إمبيدِد سيستمز", ar:"الأنظمة المدمجة"},
+    {en:"Efficiency", pron:"إفِشِنسي", ar:"الكفاءة"},
+    {en:"Under the hood", pron:"أَندر ذا هود", ar:"تحت الغطاء (تعبير: ما يحدث فعليًا داخليًا)"}
+  ],
+  resources:[
+    {title:"Why learn Assembly language – general overview", url:"https://en.wikipedia.org/wiki/Assembly_language",
+     snippet:"تشير ويكيبيديا إلى أن لغة التجميع لا تزال مهمة في البرمجة الجهازية (systems programming)، خصوصًا في تطوير أنظمة التشغيل وتعريفات الأجهزة التي تتطلب التعامل المباشر مع العتاد."}
+  ]
+},
+{
+  num:14, titleEn:"Assembly Language (definition 1)", titleAr:"لغة التجميع - التعريف والمكونات",
+  en:"Designed for a specific family of CPUs (i.e., Intel x86).\nConsists of a mnemonic (simplified command word) followed by the needed data.\nExample: mov eax, A — Move into register eax the contents of the location called A.\nGenerally each mnemonic (instruction) is equivalent to a single binary CPU instruction.",
+  ar:"لغة التجميع مصممة خصيصًا لعائلة معينة من المعالجات (مثل معالجات Intel x86).\nتتكون من 'منيمونيك' mnemonic - وهي كلمة أمر مبسّطة - متبوعة بالبيانات المطلوبة.\nمثال: mov eax, A تعني 'انقل إلى المسجل eax محتوى الموقع المسمى A'.\nبشكل عام، كل تعليمة (mnemonic) تكافئ تعليمة واحدة ثنائية للمعالج.",
+  vocab:[
+    {en:"Mnemonic", pron:"نِيمونِك", ar:"رمز تذكيري (كلمة أمر مبسطة)"},
+    {en:"Instruction", pron:"إنستراكشن", ar:"تعليمة"}
+  ],
+  resources:[]
+},
+{
+  num:15, titleEn:"Assembly Language (definition 2)", titleAr:"لغة التجميع - تعريف إضافي",
+  en:"A low-level processor-specific programming language design to match the processor's machine instruction set.\nEach assembly language instruction matches exactly one machine language instruction.",
+  ar:"لغة التجميع هي لغة برمجة منخفضة المستوى وخاصة بمعالج معين، مصممة لتطابق مجموعة تعليمات الآلة الخاصة بهذا المعالج.\nكل تعليمة في لغة التجميع تقابل بالضبط تعليمة واحدة في لغة الآلة (تطابق واحد لواحد).",
+  vocab:[
+    {en:"Low-level Language", pron:"لو لِفِل لانجوِدج", ar:"لغة منخفضة المستوى"},
+    {en:"Processor-specific", pron:"بروسِسر سْبِسِفِك", ar:"خاص بمعالج معين"}
+  ],
+  resources:[
+    {title:"4: Translating Assembly Language into Machine Code – Engineering LibreTexts", url:"https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Introduction_To_MIPS_Assembly_Language_Programming_(Kann)/04:_Translating_Assembly_Language_into_Machine_Code",
+     snippet:"يوضح المرجع أن كل شيء داخل الحاسوب هو قيمة ثنائية، وأن كود التجميع المكتوب يجب أن يُحوَّل إلى هذه القيم الثنائية التي تُسمى كود الآلة."}
+  ]
+},
+{
+  num:16, titleEn:"Assembler", titleAr:"المُجمِّع (Assembler)",
+  en:"An assembler is a type of computer program that interprets software programs written in assembly language into machine language, code and instructions that can be executed by a computer.\nFor Example, MASM (Macro Assembler from Microsoft).\n(Diagram shows High-level languages -> Compiler -> Assembly language -> Assembler -> Machine language, and Compiler also going directly High-level <-> Machine language)",
+  ar:"المُجمِّع (Assembler) هو برنامج حاسوبي يقوم بتحويل البرامج المكتوبة بلغة التجميع إلى لغة آلة - أي أكواد وتعليمات يستطيع الحاسوب تنفيذها فعليًا.\nمثال على ذلك: برنامج MASM (Macro Assembler) من شركة مايكروسوفت.\n\nالمخطط يوضح أن اللغة عالية المستوى يمكن ترجمتها مباشرة للغة الآلة عبر المُترجِم (Compiler)، أو تمر أولًا بلغة التجميع ثم يحولها المُجمِّع (Assembler) إلى لغة الآلة.",
+  vocab:[
+    {en:"Assembler", pron:"أَسِمْبلر", ar:"المُجمِّع"},
+    {en:"Macro Assembler", pron:"ماكرو أَسِمْبلر", ar:"مُجمِّع الماكرو (MASM)"}
+  ],
+  resources:[
+    {title:"Introduction of Assembler – GeeksforGeeks", url:"https://www.geeksforgeeks.org/compiler-design/introduction-of-assembler/",
+     snippet:"يعرّف المقال المُجمِّع بأنه برنامج يقوم بتحويل تعليمات لغة التجميع منخفضة المستوى إلى كود آلة قابل لإعادة التوضيع (relocatable)، مع توليد معلومات إضافية يستخدمها المُحمِّل لاحقًا."},
+    {title:"Assembler: Translating Human Logic to Machine Code", url:"https://progptr.com/site/?id=Assembler&ppid=assembler",
+     snippet:"يشرح المقال أن المهمة الأساسية للمُجمِّع هي تحويل رموز التعليمات النصية (mnemonics) إلى مكافئاتها الثنائية في كود الآلة مباشرة."}
+  ]
+},
+{
+  num:17, titleEn:"Machine Language (1)", titleAr:"لغة الآلة - الخصائص",
+  en:"Machine languages are lowest-level programming language and are the only languages understood by computers without translation.\nWhile easily understood by computers, machine languages are almost impossible for humans because they consist entirely of binary digits.\nEvery CPU has its own specific machine language.",
+  ar:"لغة الآلة هي أدنى مستوى من لغات البرمجة، وهي اللغة الوحيدة التي يفهمها الحاسوب مباشرة بدون أي ترجمة.\nرغم سهولة فهمها للحاسوب، فهي شبه مستحيلة الفهم للبشر لأنها تتكون بالكامل من أرقام ثنائية (0 و1).\nكل معالج (CPU) له لغة آلة خاصة به مختلفة عن باقي المعالجات.",
+  vocab:[
+    {en:"Binary Digits", pron:"بايناري دِجِتس", ar:"الأرقام الثنائية"},
+    {en:"Lowest-level", pron:"لووِست لِفِل", ar:"الأدنى مستوى"}
+  ],
+  resources:[]
+},
+{
+  num:18, titleEn:"Machine Language (2)", titleAr:"تركيب تعليمة لغة الآلة",
+  en:"Each ML instruction contains an op code (operation code) and zero or more operands.\nExample:\nOpcode Operand Meaning\n40 - increment the AX register\n05 0005 - add 0005 to AX",
+  ar:"كل تعليمة في لغة الآلة تتكون من 'رمز العملية' (Opcode) بالإضافة إلى صفر أو أكثر من المعاملات (Operands).\n\nمثال:\nرمز العملية 40: يعني 'زِد قيمة المسجل AX بمقدار واحد' (دون أي معامل إضافي).\nرمز العملية 05 مع المعامل 0005: يعني 'أضف القيمة 0005 إلى المسجل AX'.",
+  vocab:[
+    {en:"Opcode", pron:"أوبكود", ar:"رمز العملية"},
+    {en:"Operand", pron:"أوبراند", ar:"المعامل (القيمة المُعالَجة)"},
+    {en:"Increment", pron:"إنكرِمِنت", ar:"زيادة القيمة بمقدار واحد"}
+  ],
+  resources:[]
+},
+{
+  num:19, titleEn:"Machine and Assembly Languages", titleAr:"مقارنة بين لغة الآلة ولغة التجميع",
+  en:"Machine language: a processor specific, executed directly by hardware. Instructions consist of binary code: 1s and 0s.\nAssembly language: Slightly higher-level language. Readability of instructions is better than machine language. One-to-one correspondence with machine language instructions.\nAssemblers translate assembly to machine code.\nCompilers translate high-level programs to machine code (Either directly, or Indirectly via an assembler).",
+  ar:"مقارنة بين اللغتين:\n\nلغة الآلة: خاصة بمعالج معين، وينفذها العتاد مباشرة. تتكون التعليمات من أكواد ثنائية (أصفار وواحدات فقط).\n\nلغة التجميع: لغة أعلى قليلًا في المستوى. قابلية القراءة فيها أفضل من لغة الآلة. هناك تطابق واحد لواحد (one-to-one) مع تعليمات لغة الآلة.\n\nالمُجمِّعات (Assemblers) تترجم لغة التجميع إلى كود آلة.\nالمترجمات (Compilers) تترجم البرامج عالية المستوى إلى كود آلة، إما مباشرة أو بشكل غير مباشر عبر مُجمِّع.",
+  vocab:[
+    {en:"Readability", pron:"ريدابِليتي", ar:"قابلية القراءة"},
+    {en:"One-to-one correspondence", pron:"وان تو وان كورِسبوندنس", ar:"تطابق واحد لواحد"}
+  ],
+  resources:[]
+},
+{
+  num:20, titleEn:"Assembly vs. Machine Code", titleAr:"جدول مقارنة: عناوين، كود آلة، تعليمات تجميع",
+  en:"Table with columns: Instruction Address | Machine Code | Assembly Instruction.\nExamples: 0005 B8 0001 MOV AX,1 | 0008 B8 0002 MOV AX,2 | 0011 BB 0001 MOV BX,1 | 001A 8B C3 MOV AX,BX | 0020 83 C0 01 ADD AX,1 | 0026 03 C3 ADD AX,BX | 002E 83 E8 01 SUB AX,1 | 0033 05 1234 ADD AX,1234h",
+  ar:"جدول يوضح ثلاثة أعمدة جنبًا إلى جنب لكل تعليمة:\n\nعنوان التعليمة في الذاكرة (Instruction Address)، كود الآلة المقابل لها (Machine Code)، وتعليمة لغة التجميع المقروءة (Assembly Instruction).\n\nمثال: العنوان 0005، الكود B8 0001، والتعليمة MOV AX, 1 (أي ضع القيمة 1 في المسجل AX).\nمثال آخر: العنوان 0020، الكود 83 C0 01، والتعليمة ADD AX, 1 (أضف 1 إلى المسجل AX).\n\nالهدف من الجدول إظهار أن كل تعليمة تجميع واضحة المعنى تقابلها بالضبط تعليمة ثنائية مشفرة في كود الآلة.",
+  vocab:[
+    {en:"Instruction Address", pron:"إنستراكشن أدرِس", ar:"عنوان التعليمة"},
+    {en:"MOV", pron:"موڤ", ar:"تعليمة نقل قيمة"},
+    {en:"ADD / SUB", pron:"أدّ / صَبّ", ar:"تعليمة جمع / طرح"}
+  ],
+  resources:[]
+},
+{
+  num:21, titleEn:"Translating Languages (example 2)", titleAr:"مثال آخر شامل على الترجمة عبر اللغات",
+  en:"English: D is assigned the sum of A times B plus 10.\nHigh-Level Language: D = A * B + 10\nIntel Assembly Language: mov eax, A / mul B / add eax, 10 / mov D, eax\nIntel Machine Language: A1 00404000 / F7 25 00404004 / 83 C0 0A / A3 00404008",
+  ar:"مثال شامل آخر يوضح ترجمة نفس العملية الحسابية 'D تساوي ناتج A×B+10' عبر أربع طبقات:\n\nباللغة الطبيعية: D is assigned the sum of A times B plus 10.\nباللغة عالية المستوى: D = A * B + 10\nبلغة تجميع إنتل: أربعة أسطر (mov, mul, add, mov) لنقل القيم وضرب وجمع ثم تخزين الناتج في D.\nبلغة آلة إنتل: نفس الخطوات الأربع لكن مكتوبة بأكواد ثنائية (hex) يفهمها المعالج مباشرة.",
+  vocab:[
+    {en:"Assigned", pron:"أَسَايند", ar:"تم إسناد قيمتها"}
+  ],
+  resources:[]
+},
+{
+  num:22, titleEn:"Thanks", titleAr:"شكرًا",
+  en:"Thanks",
+  ar:"شكرًا لكم، نهاية المحاضرة الأولى.",
+  vocab:[],
+  resources:[]
+}
+];
+
+const slidesContainer = document.getElementById('slides');
+const tocContainer = document.getElementById('toc');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+let viewedSet = new Set();
+
+function speak(text){
+  if(!('speechSynthesis' in window)){ alert('المتصفح لا يدعم النطق الصوتي'); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function updateProgress(){
+  const pct = Math.round((viewedSet.size/slides.length)*100);
+  progressFill.style.width = pct+'%';
+  progressText.textContent = viewedSet.size + ' / ' + slides.length + ' سلايد تمت مراجعتها';
+}
+
+slides.forEach(s=>{
+  tocContainer.innerHTML += `<a href="#slide-${s.num}">${s.num}</a>`;
+
+  const el = document.createElement('div');
+  el.className = 'slide';
+  el.id = 'slide-'+s.num;
+
+  let vocabHtml = '';
+  if(s.vocab.length){
+    vocabHtml = `<div class="block"><div class="block-label">المفردات الأساسية</div><div class="vocab-grid">`;
+    s.vocab.forEach((v,i)=>{
+      vocabHtml += `
+        <div class="vocab-card">
+          <div class="vocab-en"><button onclick="speak('${v.en.replace(/'/g,"\\'")}')">🔊</button>${v.en}</div>
+          <div class="vocab-pron">${v.pron}</div>
+          <div class="vocab-ar">${v.ar}</div>
+        </div>`;
+    });
+    vocabHtml += `</div></div>`;
+  }
+
+  let resHtml = '';
+  if(s.resources.length){
+    resHtml = `<div class="block resources"><div class="block-label">مصادر إضافية للشرح (من نتائج بحث Google)</div>`;
+    s.resources.forEach(r=>{
+      resHtml += `
+        <div class="res-item">
+          <div class="res-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a></div>
+          <div class="res-snippet">${r.snippet}</div>
+        </div>`;
+    });
+    resHtml += `</div>`;
+  }
+
+  el.innerHTML = `
+    <div class="slide-head">
+      <span class="slide-num">سلايد ${s.num}</span>
+      <span class="slide-title-ar">${s.titleAr}</span>
+    </div>
+    <div class="slide-title-en">${s.titleEn}</div>
+    <div class="block">
+      <div class="block-label">النص الأصلي (إنجليزي)</div>
+      <div class="en-text">${s.en}</div>
+      <button class="speak-en-btn" onclick="speak(\`${s.en.replace(/`/g,"'").replace(/\n/g,' ')}\`)">🔊 استمع للنص كامل بالإنجليزي</button>
+    </div>
+    <div class="block">
+      <div class="block-label">الترجمة والشرح بالعربي</div>
+      <div class="ar-text">${s.ar}</div>
+    </div>
+    ${vocabHtml}
+    ${resHtml}
+  `;
+  slidesContainer.appendChild(el);
+
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        viewedSet.add(s.num);
+        updateProgress();
+      }
+    });
+  }, {threshold:0.4});
+  observer.observe(el);
+});
+
+updateProgress();
+</script>
+</body>
+</html>
